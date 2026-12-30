@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Theo Dõi Tiến Độ Báo Cáo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">Theo dõi báo cáo</h1>
+          <p class="app-subtitle" id="todayLabel">Danh sách tiến độ hoàn thành & hạn nộp</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary btn-sync" id="openSyncBtn" title="Cài đặt đồng bộ dữ liệu Cloud (Supabase)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+          </svg>
+          <span>Đồng bộ</span>
+          <span class="sync-status-dot" id="syncStatusDot" hidden aria-label="Trạng thái đồng bộ"></span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-telegram" id="openTelegramBtn" title="Cài đặt & gửi thông báo Telegram">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+          <span>Telegram</span>
+          <span class="tg-status-dot" id="tgStatusDot" hidden aria-label="Đã cấu hình Telegram"></span>
+        </button>
+        <div class="dropdown">
+          <button type="button" class="btn btn-secondary" id="dataMenuBtn" aria-expanded="false" aria-haspopup="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Dữ liệu Excel/CSV</span>
+          </button>
+          <div class="dropdown-menu" id="dataMenu" role="menu">
+            <button type="button" class="dropdown-item" id="exportCsvBtn" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Xuất file CSV (mở bằng Excel)
+            </button>
+            <button type="button" class="dropdown-item" id="importCsvBtn" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Nhập file CSV
+            </button>
+            <button type="button" class="dropdown-item" id="downloadTemplateBtn" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+              Tải file mẫu CSV
+            </button>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item" id="exportJsonBtn" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Sao lưu JSON
+            </button>
+            <button type="button" class="dropdown-item" id="importJsonBtn" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              Khôi phục từ JSON
+            </button>
+            <div class="dropdown-divider"></div>
+            <button type="button" class="dropdown-item dropdown-item-danger" id="clearAllBtn" role="menuitem">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              Xóa toàn bộ dữ liệu
+            </button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="openAddModalBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Thêm báo cáo</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hidden file inputs -->
+    <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden>
+    <input type="file" id="jsonFileInput" accept=".json,application/json" hidden>
+
+    <!-- Compact Progress & Quick Summary Strip -->
+    <section class="summary-bar" aria-label="Tổng quan tiến độ">
+      <div class="summary-stats">
+        <button type="button" class="stat-pill active" data-quick-filter="all">
+          <span class="stat-label">Tổng</span>
+          <strong class="stat-value" id="statTotal">0</strong>
+        </button>
+        <button type="button" class="stat-pill" data-quick-filter="pending">
+          <span class="stat-dot dot-pending"></span>
+          <span class="stat-label">Chưa xong</span>
+          <strong class="stat-value" id="statPending">0</strong>
+        </button>
+        <button type="button" class="stat-pill" data-quick-filter="done">
+          <span class="stat-dot dot-done"></span>
+          <span class="stat-label">Hoàn thành</span>
+          <strong class="stat-value" id="statDone">0</strong>
+        </button>
+        <button type="button" class="stat-pill" data-quick-filter="overdue">
+          <span class="stat-dot dot-overdue"></span>
+          <span class="stat-label">Quá hạn</span>
+          <strong class="stat-value" id="statOverdue">0</strong>
+        </button>
+        <button type="button" class="stat-pill" data-quick-filter="dueSoon">
+          <span class="stat-dot dot-soon"></span>
+          <span class="stat-label">Sắp đến hạn</span>
+          <strong class="stat-value" id="statDueSoon">0</strong>
+        </button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span class="progress-text">Tỷ lệ hoàn thành</span>
+          <strong id="progressPercent">0%</strong>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarTrack">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Add Row -->
+    <form class="quick-add" id="quickAddForm" autocomplete="off">
+      <input
+        type="text"
+        id="quickTitle"
+        class="input quick-input-title"
+        placeholder="+ Thêm nhanh báo cáo mới... (nhập tên rồi nhấn Enter)"
+        required
+      >
+      <select id="quickCycle" class="select quick-input-cycle" aria-label="Chu kỳ báo cáo">
+        <option value="once">Một lần</option>
+        <option value="daily">Hàng ngày</option>
+        <option value="weekly">Hàng tuần</option>
+        <option value="monthly" selected>Hàng tháng</option>
+        <option value="quarterly">Hàng quý</option>
+        <option value="semiannual">Nửa năm</option>
+        <option value="yearly">Hàng năm</option>
+      </select>
+      <div class="date-picker-field quick-input-date" title="Chọn hạn nộp (dd/mm/yyyy)">
+        <span class="date-display" id="quickDeadlineDisplay">dd/mm/yyyy</span>
+        <svg class="date-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <input
+          type="date"
+          id="quickDeadline"
+          class="date-native-input"
+          aria-label="Chọn hạn nộp (dd/mm/yyyy)"
+          required
+        >
+      </div>
+      <button type="submit" class="btn btn-primary btn-quick">Thêm</button>
+    </form>
+
+    <!-- Filter & Search Toolbar -->
+    <section class="toolbar" aria-label="Tìm kiếm và bộ lọc">
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="search"
+          id="searchInput"
+          class="input search-input"
+          placeholder="Tìm theo tên báo cáo hoặc ghi chú... (phím /)"
+        >
+      </div>
+
+      <div class="filter-controls">
+        <select id="cycleFilter" class="select" aria-label="Lọc theo chu kỳ">
+          <option value="all">Tất cả chu kỳ</option>
+          <option value="daily">Hàng ngày</option>
+          <option value="weekly">Hàng tuần</option>
+          <option value="monthly">Hàng tháng</option>
+          <option value="quarterly">Hàng quý</option>
+          <option value="semiannual">Nửa năm</option>
+          <option value="yearly">Hàng năm</option>
+          <option value="once">Một lần</option>
+        </select>
+
+        <select id="sortSelect" class="select" aria-label="Sắp xếp">
+          <option value="deadlineAsc">Hạn nộp gần nhất</option>
+          <option value="deadlineDesc">Hạn nộp xa nhất</option>
+          <option value="pendingFirst">Chưa xong lên trước</option>
+          <option value="titleAsc">Tên báo cáo A → Z</option>
+          <option value="newest">Mới thêm gần đây</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Minimal Table List -->
+    <main class="table-card">
+      <div class="table-scroll">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th class="col-check" scope="col">
+                <span class="sr-only">Hoàn thành</span>
+              </th>
+              <th class="col-name" scope="col">Tên báo cáo</th>
+              <th class="col-cycle" scope="col">Chu kỳ</th>
+              <th class="col-deadline" scope="col">Hạn nộp</th>
+              <th class="col-status" scope="col">Trạng thái / Cảnh báo</th>
+              <th class="col-actions" scope="col">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody">
+            <!-- Rendered by app.js -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon" aria-hidden="true">📋</div>
+        <p class="empty-title" id="emptyTitle">Chưa có báo cáo nào</p>
+        <p class="empty-subtitle" id="emptySubtitle">Hãy thêm báo cáo đầu tiên hoặc nhập từ file CSV.</p>
+        <button type="button" class="btn btn-secondary" id="resetFiltersBtn" hidden>Xóa bộ lọc</button>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span id="footerCount">Hiển thị 0 báo cáo</span>
+      <span class="footer-note">Dữ liệu tự động lưu trên trình duyệt · Cảnh báo sắp đến hạn trong vòng 3 ngày</span>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal-backdrop" id="reportModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Thêm báo cáo</h2>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="reportForm">
+        <input type="hidden" id="reportId">
+
+        <div class="form-group">
+          <label for="reportTitle">Tên báo cáo <span class="required">*</span></label>
+          <input type="text" id="reportTitle" class="input" placeholder="VD: Báo cáo doanh thu tháng 1" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reportCycle">Chu kỳ báo cáo</label>
+            <select id="reportCycle" class="select">
+              <option value="once">Một lần</option>
+              <option value="daily">Hàng ngày</option>
+              <option value="weekly">Hàng tuần</option>
+              <option value="monthly">Hàng tháng</option>
+              <option value="quarterly">Hàng quý</option>
+              <option value="semiannual">Nửa năm</option>
+              <option value="yearly">Hàng năm</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="reportDeadline">Hạn nộp (dd/mm/yyyy) <span class="required">*</span></label>
+            <div class="date-picker-field" title="Chọn hạn nộp (dd/mm/yyyy)">
+              <span class="date-display" id="reportDeadlineDisplay">dd/mm/yyyy</span>
+              <svg class="date-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <input
+                type="date"
+                id="reportDeadline"
+                class="date-native-input"
+                aria-label="Chọn hạn nộp (dd/mm/yyyy)"
+                required
+              >
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reportNote">Ghi chú (không bắt buộc)</label>
+          <textarea id="reportNote" class="input textarea" rows="2" placeholder="VD: Gửi qua email phòng kế toán trước 17h..."></textarea>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <label class="inline-check">
+            <input type="checkbox" id="reportDone">
+            <span>Đánh dấu đã hoàn thành</span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="saveModalBtn">Lưu báo cáo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cloud Sync (Supabase) Modal -->
+  <div class="modal-backdrop" id="syncModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+      <div class="modal-header">
+        <h2 id="syncModalTitle">Đồng bộ Cloud (Supabase)</h2>
+        <button type="button" class="icon-btn" id="closeSyncModalBtn" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="syncForm" class="modal-body-form">
+        <div class="form-group">
+          <label for="syncUrl">Supabase Project URL <span class="required">*</span></label>
+          <input type="url" id="syncUrl" class="input" placeholder="https://xxxxxxxxxxxx.supabase.co" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label for="syncAnonKey">Supabase Anon Public Key <span class="required">*</span></label>
+          <div class="input-with-btn">
+            <input type="password" id="syncAnonKey" class="input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." autocomplete="off">
+            <button type="button" class="btn btn-secondary btn-sm" id="toggleSyncKeyBtn">Hiện</button>
+          </div>
+        </div>
+
+        <div class="sync-quick-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="syncTestBtn">Kiểm tra kết nối</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="syncPullBtn">Tải về từ Cloud</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="syncPushBtn">Đẩy dữ liệu hiện có lên Cloud</button>
+        </div>
+
+        <details class="tg-help">
+          <summary>Hướng dẫn tạo Supabase miễn phí</summary>
+          <ol>
+            <li>Tạo project miễn phí tại <code>supabase.com</code> → mở <strong>SQL Editor</strong> → dán nội dung file <code>supabase-schema.sql</code> → nhấn <strong>Run</strong>.</li>
+            <li>Vào <strong>Project Settings → API</strong>, copy <strong>Project URL</strong> và <strong>anon public key</strong> dán vào đây.</li>
+            <li>Làm tương tự trên điện thoại (cùng link web, cùng URL & Key) là dữ liệu tự đồng bộ 2 chiều.</li>
+          </ol>
+          <p class="tg-security-note">Xem thêm file <code>DEPLOY.md</code> để bật nhắc Telegram tự động bằng GitHub Actions.</p>
+        </details>
+
+        <div class="tg-feedback" id="syncFeedback" hidden></div>
+
+        <div class="modal-footer modal-footer-split">
+          <button type="button" class="btn btn-secondary" id="syncDisconnectBtn">Ngắt kết nối</button>
+          <button type="submit" class="btn btn-primary" id="syncSaveBtn">Lưu & Bật đồng bộ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Telegram Settings Modal -->
+  <div class="modal-backdrop" id="telegramModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tgModalTitle">
+      <div class="modal-header">
+        <h2 id="tgModalTitle">Thông báo Telegram</h2>
+        <button type="button" class="icon-btn" id="closeTgModalBtn" aria-label="Đóng">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="telegramForm" class="modal-body-form">
+        <div class="form-group">
+          <label for="tgBotToken">Bot Token <span class="required">*</span></label>
+          <div class="input-with-btn">
+            <input type="password" id="tgBotToken" class="input" placeholder="123456789:ABCdefGHIjklMNO..." autocomplete="off">
+            <button type="button" class="btn btn-secondary btn-sm" id="toggleTokenBtn">Hiện</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tgChatId">Chat ID <span class="required">*</span></label>
+            <input type="text" id="tgChatId" class="input" placeholder="VD: 987654321 hoặc -100..." autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label for="tgDaysBefore">Báo trước (ngày)</label>
+            <input type="number" id="tgDaysBefore" class="input" min="0" max="60" value="3">
+          </div>
+        </div>
+
+        <div class="form-group checkbox-group tg-checks">
+          <label class="inline-check">
+            <input type="checkbox" id="tgIncludeOverdue" checked>
+            <span>Gửi kèm báo cáo đã quá hạn</span>
+          </label>
+          <label class="inline-check">
+            <input type="checkbox" id="tgAutoSend">
+            <span>Tự động gửi nhắc khi mở trang (tối đa 1 lần/ngày)</span>
+          </label>
+        </div>
+
+        <details class="tg-help">
+          <summary>Hướng dẫn lấy Bot Token và Chat ID</summary>
+          <ol>
+            <li>Mở Telegram, nhắn <strong>@BotFather</strong> → gửi <code>/newbot</code> để tạo bot và nhận <strong>Bot Token</strong>.</li>
+            <li>Mở cuộc trò chuyện với bot vừa tạo và nhấn <strong>Start</strong> (hoặc thêm bot vào nhóm nhận thông báo).</li>
+            <li>Lấy <strong>Chat ID</strong> bằng cách nhắn <strong>@userinfobot</strong> (cá nhân) hoặc xem JSON tại <code>api.telegram.org/bot&lt;TOKEN&gt;/getUpdates</code> (nhóm).</li>
+          </ol>
+          <p class="tg-security-note">Token chỉ được lưu cục bộ trên trình duyệt máy này (<code>localStorage</code>).</p>
+        </details>
+
+        <div class="tg-feedback" id="tgFeedback" hidden></div>
+
+        <div class="modal-footer modal-footer-split">
+          <div class="modal-footer-left">
+            <button type="button" class="btn btn-secondary" id="tgTestBtn">Gửi thử</button>
+            <button type="button" class="btn btn-secondary btn-tg-send" id="tgSendNowBtn">Gửi nhắc ngay</button>
+          </div>
+          <button type="submit" class="btn btn-primary" id="tgSaveBtn">Lưu cài đặt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMessage"></span>
+    <button type="button" class="toast-action" id="toastUndoBtn" hidden>Hoàn tác</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
